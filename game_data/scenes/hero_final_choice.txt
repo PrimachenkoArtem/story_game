@@ -1,0 +1,6 @@
+[scene:hero_final_choice]
+type=choice
+text=Колдун в ужасе отступает к стене. Золото блестит в сундуках за его спиной. Что вы сделаете?
+ascii=tower
+actions=Забрать золото
+next=ending_gold
