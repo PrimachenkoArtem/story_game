@@ -1,82 +1,78 @@
 #pragma once
 // ============================================================
-// Game.h - Главный класс игры
-// Управляет игровым циклом, загрузкой сцен, взаимодействием
-// между всеми компонентами системы.
+// Game.h - Главный класс игры (Qt GUI версия)
+// Наследуется от QMainWindow для создания графического окна
 // ============================================================
 
-#include "Window.h"
+#include <QMainWindow>
+#include <QWidget>
+#include <QTextEdit>
+#include <QListWidget>
+#include <QLabel>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QPushButton>
+#include <QString>
 #include "World.h"
 #include "Hero.h"
 #include "Villain.h"
-#include "MenuTree.h"
 #include "IPlayableRole.h"
-#include <string>
 #include <memory>
+#include <string>
 
 // Состояния игры
 enum class GameState {
-    MAIN_MENU,       // Главное меню
-    ITERATION_SELECT,// Выбор итерации
-    PLAYING,         // Игровой процесс
-    SCENE_DISPLAY,   // Отображение сцены
-    ENDING_DISPLAY,  // Отображение концовки
-    TREE_VIEW,       // Просмотр дерева концовок
-    QUIT             // Выход
+    MAIN_MENU,
+    ITERATION_SELECT,
+    PLAYING,
+    ENDING_DISPLAY,
+    QUIT
 };
 
-class Game {
-private:
-    Window window;                    // Окно консоли
-    World world;                      // Мир игры
-    std::unique_ptr<Hero> hero;      // Персонаж-герой
-    std::unique_ptr<Villain> villain; // Персонаж-злодей
-    IPlayableRole* currentRole;      // Текущая роль (полиморфный указатель)
-    MenuTree* menuTree;              // Дерево меню
-    
-    GameState currentState;          // Текущее состояние игры
-    int menuSelection;               // Выбор в главном меню
-    bool running;                    // Флаг работы игрового цикла
+class Game : public QMainWindow {
+    Q_OBJECT
 
-    // Методы главного меню
-    void drawMainMenu();
-    void handleMainMenuInput();
+private:
+    // Виджеты интерфейса
+    QWidget* centralWidget;
+    QVBoxLayout* mainLayout;
+    QTextEdit* textDisplay;           // Отображение текста сцены
+    QListWidget* actionList;          // Список действий
+    QLabel* infoLabel;                // Информация о персонаже
+    QPushButton* confirmButton;       // Кнопка подтверждения
     
-    // Методы меню выбора итерации
-    void drawIterationSelect();
-    void handleIterationSelectInput();
+    // Игровые данные
+    World world;
+    std::unique_ptr<Hero> hero;
+    std::unique_ptr<Villain> villain;
+    IPlayableRole* currentRole;
     
-    // Методы игрового процесса
-    void startIteration(const std::string& iteration);
-    void playScene(const std::string& sceneId);
-    void processAction(const std::string& action, const Scene& scene);
+    GameState currentState;
+    int menuSelection;
+
+    // Методы инициализации
+    void initUI();
+    void initRoles();
     
     // Методы отображения
-    void drawGameUI();               // Отрисовка игрового интерфейса
-    void drawScene(const Scene& scene); // Отрисовка сцены
-    void drawEnding(const Ending& ending); // Отрисовка концовки
-    void drawInventory();            // Отрисовка инвентаря
-    void drawMiniMap();              // Отрисовка мини-карты
-    void drawActionMenu(const std::vector<std::string>& actions, int selected);
+    void showMainMenu();
+    void showIterationSelect();
+    void showScene(const std::string& sceneId);
+    void showEnding(const std::string& endingId);
     
-    // Методы дерева концовок
-    void drawTreeView();
-    void handleTreeViewInput();
-    
-    // Вспомогательные методы
-    void waitForKeypress();          // Ожидание нажатия клавиши
-    void showTransition(const std::string& text); // Переход между сценами
-    void initRoles();                // Инициализация ролей
-    int readArrowKey(char firstKey); // Чтение стрелки
+    // Методы обработки действий
+    void processAction(int actionIndex);
+    void processMainMenuAction(int index);
+    void processIterationSelectAction(int index);
+    void processSceneAction(int index);
+
+private slots:
+    void onActionSelected(int currentRow);
+    void onConfirmClicked();
 
 public:
-    // Конструктор и деструктор
-    Game();
+    Game(QWidget* parent = nullptr);
     ~Game();
-
-    // Основной игровой цикл
-    void run();
     
-    // Завершение игры
-    void quit();
+    void start();
 };
