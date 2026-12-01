@@ -68,7 +68,7 @@ private:
     void waitForKeypress();          // Ожидание нажатия клавиши
     void showTransition(const std::string& text); // Переход между сценами
     void initRoles();                // Инициализация ролей
-    int readArrowKey(char firstKey); // Чтение стрелки (кроссплатформенно)
+    int readArrowKey(char firstKey); // Чтение стрелки
 
 public:
     // Конструктор и деструктор

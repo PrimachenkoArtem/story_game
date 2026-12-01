@@ -148,16 +148,6 @@ int Game::readArrowKey(char firstKey) {
         }
         return -1; // Просто Esc
     }
-    // Windows: 0 или 224 + код (для совместимости через MinGW/WSL)
-    if (firstKey == 0 || (unsigned char)firstKey == 224) {
-        char code = window.getKey();
-        switch (code) {
-            case 72: return 1; // Вверх
-            case 80: return 2; // Вниз
-            case 75: return 3; // Влево
-            case 77: return 4; // Вправо
-        }
-    }
     return 0;
 }
 
