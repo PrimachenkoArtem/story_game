@@ -286,18 +286,6 @@ std::string MenuTree::handleInput() {
         return ""; // Продолжаем цикл
     }
     
-    // Windows: 0 или 224 + код (для совместимости)
-    if (key == 0 || (unsigned char)key == 224) {
-        key = window->getKey();
-        switch (key) {
-            case 72: navigateUp(); break;
-            case 80: navigateDown(); break;
-            case 75: navigateLeft(); break;
-            case 77: navigateRight(); break;
-        }
-        return "";
-    }
-    
     switch (key) {
         case 13: // Enter
         case 10: // Enter на macOS (LF)
