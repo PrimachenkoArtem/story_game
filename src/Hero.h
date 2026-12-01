@@ -1,44 +1,23 @@
-#pragma once
-// ============================================================
-// Hero.h - Класс Героя (наследник IPlayableRole)
-// Реализует логику игрока в первой итерации.
-// Герой получает письмо о краже золота и отправляется на поиски.
-// ============================================================
+#ifndef HERO_H
+#define HERO_H
 
 #include "IPlayableRole.h"
-#include <string>
-#include <vector>
+#include "World.h"
 
 class Hero : public IPlayableRole {
 private:
-    bool hasSword;           // Есть ли у героя меч
-    bool goldRetrieved;      // Забрал ли герой золото
-    bool reachedWizard;      // Достиг ли герой колдуна
-    std::string currentRoom; // Текущая комната
-
+    bool hasSword;
+    int health;
 public:
-    // Конструктор
-    Hero();
-    ~Hero() override;
-
-    // Реализация чистых виртуальных функций
-    std::string getName() const override;
-    std::string getGoal() const override;
-    std::string performAction(const std::string& action) override;
-    bool checkWinCondition() const override;
-    bool checkLoseCondition() const override;
-
-    // Переопределённые виртуальные функции
-    std::string getDescription() const override;
-
-    // Специфичные для героя методы
-    void takeSword();                    // Взять меч
-    void dropSword();                    // Бросить меч
-    bool getHasSword() const;            // Проверить наличие меча
-    void setCurrentRoom(const std::string& room); // Установить текущую комнату
-    std::string getCurrentRoom() const;  // Получить текущую комнату
-    void setGoldRetrieved(bool retrieved); // Установить флаг получения золота
-    bool getGoldRetrieved() const;
-    void setReachedWizard(bool reached);
-    bool getReachedWizard() const;
+    Hero() : hasSword(false), health(100) {}
+    std::string getName() const override { return "Эдвард"; }
+    std::string getGoal() const override { return "Вернуть украденное золото"; }
+    bool getHasSword() const { return hasSword; }
+    void setHasSword(bool v) { hasSword = v; }
+    int getHealth() const { return health; }
+    void performAction(World& world) override;
+    bool checkWinCondition(const World& world) const override;
+    bool checkLoseCondition(const World& world) const override;
 };
+
+#endif

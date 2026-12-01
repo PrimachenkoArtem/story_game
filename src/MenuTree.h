@@ -1,68 +1,59 @@
-#pragma once
-// ============================================================
-// MenuTree.h - Класс отрисовки и управления деревом итераций
-// Отображает дерево концовок в главном меню с использованием
-// символов-квадратиков и связей между ними.
-// Цвета: оранжевый - герой, фиолетовый - колдун,
-// белый/серый - пройденная, полупрозрачный - не пройденная.
-// ============================================================
+#ifndef MENUTREE_H
+#define MENUTREE_H
 
-#include "Window.h"
-#include "World.h"
 #include <string>
 #include <vector>
+#include "Window.h"
 
-// Структура узла дерева
-struct TreeNode {
-    std::string endingId;       // ID концовки
-    std::string title;          // Название
-    std::string iteration;      // Итерация (hero/villain)
-    bool unlocked;              // Пройдена ли
-    int x, y;                   // Позиция на экране
-    int parentIndex;            // Индекс родителя (-1 если корень)
-    std::vector<int> children;  // Индексы дочерних узлов
+struct IterationNode {
+    int id;
+    std::string role;
+    std::string ending;
+    bool completed;
 };
 
 class MenuTree {
 private:
-    Window* window;             // Указатель на окно
-    World* world;               // Указатель на мир
-    std::vector<TreeNode> nodes; // Узлы дерева
-    int selectedNode;           // Выбранный узел
-    int scrollOffset;           // Смещение прокрутки
-
-    // Построение дерева из концовок
-    void buildTree();
-    
-    // Отрисовка связей между узлами
-    void drawConnections();
-    
-    // Отрисовка одного узла
-    void drawNode(const TreeNode& node, bool selected);
-    
-    // Получение цвета для узла
-    WORD getNodeColor(const TreeNode& node) const;
-    
-    // Навигация по дереву
-    void navigateUp();
-    void navigateDown();
-    void navigateLeft();
-    void navigateRight();
-
+    std::vector<IterationNode> nodes;
+    int selectedIndex;
 public:
-    // Конструктор
-    MenuTree(Window* win, World* w);
-    ~MenuTree();
-
-    // Основной метод отрисовки
-    void draw();
-    
-    // Обработка ввода
-    std::string handleInput();
-    
-    // Обновление данных дерева
-    void refresh();
-    
-    // Получить информацию о выбранной концовке
-    std::string getSelectedEndingId() const;
+    MenuTree() : selectedIndex(0) {
+        nodes.push_back({1, "hero", "", false});
+    }
+    void addCompletedIteration(int id, const std::string& ending) {
+        for (auto& node : nodes) {
+            if (node.id == id) { node.completed = true; node.ending = ending; }
+        }
+        int nextId = id + 1;
+        bool exists = false;
+        for (const auto& node : nodes) if (node.id == nextId) exists = true;
+        if (!exists) {
+            std::string role = (nextId % 2 == 1) ? "hero" : "villain";
+            nodes.push_back({nextId, role, "", false});
+        }
+    }
+    void moveUp() { if (selectedIndex > 0) selectedIndex--; }
+    void moveDown() { if (selectedIndex < (int)nodes.size() - 1) selectedIndex++; }
+    int getSelectedIndex() const { return selectedIndex; }
+    const IterationNode& getSelected() const { return nodes[selectedIndex]; }
+    void render(Window& window) const {
+        window.clear();
+        std::cout << COLOR_YELLOW << "=== ДЕРЕВО СЮЖЕТА ===" << COLOR_RESET << "\n\n";
+        for (size_t i = 0; i < nodes.size(); i++) {
+            const auto& node = nodes[i];
+            std::string prefix = (i == (size_t)selectedIndex) ? ">> " : "   ";
+            if (node.completed) {
+                std::cout << prefix << COLOR_GRAY << "[□ " << node.ending << "]" << COLOR_RESET;
+            } else {
+                std::cout << prefix << COLOR_ORANGE << "[■ Итерация " << node.id
+                          << ": " << (node.role == "hero" ? "Герой" : "Колдун")
+                          << "]" << COLOR_RESET;
+            }
+            if (i < nodes.size() - 1) std::cout << " --- ";
+            std::cout << "\n";
+        }
+        std::cout << "\n" << COLOR_BLUE << "↑↓ - выбор, Enter - начать, Esc - назад" << COLOR_RESET << "\n";
+    }
 };
+
+#endif

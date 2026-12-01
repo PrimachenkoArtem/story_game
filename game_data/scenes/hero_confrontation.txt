@@ -1,6 +1,0 @@
-[scene:hero_confrontation]
-type=text
-text=Колдун видит вас и его лицо искажается от страха...
-ascii=tower
-actions=Продолжить
-next=hero_final_choice

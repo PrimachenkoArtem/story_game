@@ -1,108 +1,108 @@
-#pragma once
-// ============================================================
-// World.h - Класс состояния мира
-// Управляет флагами событий, загрузкой сцен из файлов,
-// сохранением и загрузкой прогресса.
-// ============================================================
+#ifndef WORLD_H
+#define WORLD_H
 
 #include <string>
 #include <vector>
 #include <map>
 #include <fstream>
 
-// Структура для хранения данных сцены
-struct Scene {
-    std::string id;              // Идентификатор сцены
-    std::string type;            // Тип сцены (choice, text, battle, ending)
-    std::string text;            // Текст сцены
-    std::string asciiArt;        // ASCII-арт для сцены
-    std::vector<std::string> actions;  // Доступные действия
-    std::vector<std::string> nextScenes; // ID следующих сцен
-};
-
-// Структура для хранения концовки
-struct Ending {
-    std::string id;              // Идентификатор концовки
-    std::string title;           // Название концовки
-    std::string text;            // Текст концовки
-    std::string iteration;       // Итерация (hero/villain)
-    bool unlocked;               // Разблокирована ли
-};
-
-// Структура для ASCII-арта локации
-struct LocationArt {
-    std::string id;              // Идентификатор
-    std::string art;             // Сам арт
-};
-
 class World {
 private:
-    std::map<std::string, Scene> scenes;      // Все сцены
-    std::map<std::string, Ending> endings;    // Все концовки
-    std::map<std::string, LocationArt> arts;  // ASCII-арты
-    
-    // Флаги событий мира
-    bool heroIterationComplete;   // Завершена ли итерация героя
-    bool villainIterationComplete; // Завершена ли итерация злодея
-    std::string currentSceneId;   // Текущая сцена
-    std::string currentIteration; // Текущая итерация (hero/villain)
-    
-    // Прогресс игрока
-    std::map<std::string, bool> unlockedEndings; // Разблокированные концовки
-    
-    // Пути к файлам
-    std::string scenesPath;
-    std::string endingsPath;
-    std::string artsPath;
-    std::string savesPath;
-
-    // Методы загрузки данных
-    void loadScenes();            // Загрузка сцен из файлов
-    void loadEndings();           // Загрузка концовок из файлов
-    void loadArts();              // Загрузка ASCII-артов
-    void loadProgress();          // Загрузка прогресса из JSON
-    void saveProgress();          // Сохранение прогресса в JSON
-    
-    // Парсинг файлов сцен
-    Scene parseSceneFile(const std::string& filepath);
-    Ending parseEndingFile(const std::string& filepath);
-    LocationArt parseArtFile(const std::string& filepath);
+    bool hasSword = false;
+    bool isHeroDefeated = false;
+    bool wasGoldStolen = false;
+    bool wizardIsAlive = true;
+    int currentIteration = 1;
+    std::string currentRole = "hero";
+    std::map<std::string, bool> traps;
+    std::map<std::string, std::string> locationState;
 
 public:
-    // Конструктор
-    World();
-    ~World();
+    World() {
+        traps["meadow"] = false;
+        traps["castle"] = false;
+        traps["corridor"] = false;
+        traps["stairs"] = false;
+    }
 
-    // Методы работы со сценами
-    Scene getScene(const std::string& id) const;
-    bool hasScene(const std::string& id) const;
-    void setCurrentScene(const std::string& id);
-    std::string getCurrentSceneId() const;
-    
-    // Методы работы с концовками
-    Ending getEnding(const std::string& id) const;
-    bool isEndingUnlocked(const std::string& id) const;
-    void unlockEnding(const std::string& id);
-    std::map<std::string, Ending> getAllEndings() const;
-    
-    // Методы работы с артами
-    std::string getArt(const std::string& id) const;
-    
-    // Методы работы с итерациями
-    void setCurrentIteration(const std::string& iteration);
-    std::string getCurrentIteration() const;
-    bool isHeroIterationComplete() const;
-    bool isVillainIterationComplete() const;
-    void completeHeroIteration();
-    void completeVillainIteration();
-    
-    // Сохранение/загрузка
-    void save();
-    void load();
-    
-    // Сброс прогресса
-    void resetProgress();
-    
-    // Получение списка концовок для итерации
-    std::vector<std::string> getEndingsForIteration(const std::string& iteration) const;
+    bool getHasSword() const { return hasSword; }
+    void setHasSword(bool v) { hasSword = v; }
+    bool getIsHeroDefeated() const { return isHeroDefeated; }
+    void setIsHeroDefeated(bool v) { isHeroDefeated = v; }
+    bool getWasGoldStolen() const { return wasGoldStolen; }
+    void setWasGoldStolen(bool v) { wasGoldStolen = v; }
+    bool getWizardIsAlive() const { return wizardIsAlive; }
+    void setWizardIsAlive(bool v) { wizardIsAlive = v; }
+    int getCurrentIteration() const { return currentIteration; }
+    void setCurrentIteration(int v) { currentIteration = v; }
+    std::string getCurrentRole() const { return currentRole; }
+    void setCurrentRole(const std::string& r) { currentRole = r; }
+
+    bool hasTrap(const std::string& loc) const {
+        auto it = traps.find(loc);
+        return it != traps.end() ? it->second : false;
+    }
+    void setTrap(const std::string& loc, bool active) { traps[loc] = active; }
+
+    std::string getLocationState(const std::string& loc) const {
+        auto it = locationState.find(loc);
+        return it != locationState.end() ? it->second : "";
+    }
+    void setLocationState(const std::string& loc, const std::string& s) { locationState[loc] = s; }
+
+    void saveState(const std::string& filename) const {
+        std::ofstream file(filename);
+        if (!file.is_open()) return;
+        file << "hasSword=" << (hasSword ? "1" : "0") << "\n";
+        file << "isHeroDefeated=" << (isHeroDefeated ? "1" : "0") << "\n";
+        file << "wasGoldStolen=" << (wasGoldStolen ? "1" : "0") << "\n";
+        file << "wizardIsAlive=" << (wizardIsAlive ? "1" : "0") << "\n";
+        file << "currentIteration=" << currentIteration << "\n";
+        file << "currentRole=" << currentRole << "\n";
+        file << "traps=\n";
+        for (const auto& p : traps) file << p.first << "=" << (p.second ? "1" : "0") << "\n";
+        file.close();
+    }
+
+    void loadState(const std::string& filename) {
+        std::ifstream file(filename);
+        if (!file.is_open()) return;
+        std::string line;
+        while (std::getline(file, line)) {
+            if (line.empty()) continue;
+            size_t pos = line.find('=');
+            if (pos == std::string::npos) continue;
+            std::string key = line.substr(0, pos);
+            std::string value = line.substr(pos + 1);
+            if (key == "hasSword") hasSword = (value == "1");
+            else if (key == "isHeroDefeated") isHeroDefeated = (value == "1");
+            else if (key == "wasGoldStolen") wasGoldStolen = (value == "1");
+            else if (key == "wizardIsAlive") wizardIsAlive = (value == "1");
+            else if (key == "currentIteration") currentIteration = std::stoi(value);
+            else if (key == "currentRole") currentRole = value;
+            else if (key == "traps") continue;
+            else traps[key] = (value == "1");
+        }
+        file.close();
+    }
+
+    void resetForNewIteration() {
+        hasSword = false;
+        isHeroDefeated = false;
+        wasGoldStolen = false;
+    }
+
+    void applyChanges(const std::string& ending) {
+        if (ending == "Удушение" || ending == "Без шанса") {
+            wizardIsAlive = false;
+            wasGoldStolen = true;
+        } else if (ending == "Победа колдуна") {
+            isHeroDefeated = true;
+            traps["meadow"] = true;
+            traps["corridor"] = true;
+            traps["stairs"] = true;
+        }
+    }
 };
+
+#endif

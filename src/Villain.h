@@ -1,48 +1,22 @@
-#pragma once
-// ============================================================
-// Villain.h - Класс Злодея/Колдуна (наследник IPlayableRole)
-// Реализует логику игрока во второй итерации.
-// Колдун сидит за столом, к нему врывается герой.
-// ============================================================
+#ifndef VILLAIN_H
+#define VILLAIN_H
 
 #include "IPlayableRole.h"
-#include <string>
-#include <vector>
+#include "World.h"
 
 class Villain : public IPlayableRole {
 private:
-    int magicPower;          // Сила магии
-    bool hasGold;            // Есть ли золото у колдуна
-    bool gaveUp;             // Сдался ли колдун
-    bool foughtBack;         // Дал ли отпор
-    std::string currentRoom; // Текущая комната (башня колдуна)
-
+    int magicPower;
+    bool gaveResistance;
 public:
-    // Конструктор
-    Villain();
-    ~Villain() override;
-
-    // Реализация чистых виртуальных функций
-    std::string getName() const override;
-    std::string getGoal() const override;
-    std::string performAction(const std::string& action) override;
-    bool checkWinCondition() const override;
-    bool checkLoseCondition() const override;
-
-    // Переопределённые виртуальные функции
-    std::string getDescription() const override;
-
-    // Специфичные для злодея методы
-    void castSpell();                  // Колдовать
-    void surrender();                  // Сдаться
-    bool getHasGold() const;
-    void setHasGold(bool has);
-    bool getGaveUp() const;
-    void setGaveUp(bool gave);
-    bool getFoughtBack() const;
-    void setFoughtBack(bool fought);
-    int getMagicPower() const;
-    void setMagicPower(int power);
-    void setCurrentRoom(const std::string& room);
-    std::string getCurrentRoom() const;
+    Villain() : magicPower(100), gaveResistance(false) {}
+    std::string getName() const override { return "Мордред"; }
+    std::string getGoal() const override { return "Защитить свой замок"; }
+    bool getGaveResistance() const { return gaveResistance; }
+    void setGaveResistance(bool v) { gaveResistance = v; }
+    void performAction(World& world) override;
+    bool checkWinCondition(const World& world) const override;
+    bool checkLoseCondition(const World& world) const override;
 };
+
+#endif

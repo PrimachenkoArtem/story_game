@@ -1,6 +1,0 @@
-[scene:hero_corridor_listen]
-type=choice
-text=Вы прислушиваетесь. Сверху доносится бормотание - кто-то читает заклинание. Также вы слышите звон монет... Золото точно там, наверху!
-ascii=corridor
-actions=Подняться по лестнице
-next=hero_stairs

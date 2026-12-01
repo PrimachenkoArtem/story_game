@@ -1,6 +1,0 @@
-[scene:villain_weak_spell]
-type=choice
-text=Вы выпускаете слабую магическую волну, но герой увернулся! Он бежит к вам с занесённым кулаком. Ситуация критическая - нужно применить всю силу!
-ascii=tower
-actions=Применить всю мощь!|Сдаться сейчас
-next=ending_villain_win|ending_surrendered
