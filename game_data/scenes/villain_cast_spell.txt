@@ -1,0 +1,6 @@
+[scene:villain_cast_spell]
+type=text
+text=Вы произносите древнее заклинание! Магическая энергия вырывается из ваших рук и обрушивается на героя!
+ascii=tower
+actions=Продолжить
+next=ending_villain_win
