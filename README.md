@@ -1,6 +1,8 @@
 # Текстовая приключенческая игра на C++ (ООП)
 ## Курсовая работа
 
+**Кроссплатформенная версия** — работает на macOS, Linux и Windows!
+
 ---
 
 ## Описание проекта
@@ -37,7 +39,14 @@ class IPlayableRole {
 };
 ```
 
-### Оконный класс (windows.h):
+### Оконный класс (кроссплатформенный):
+**macOS/Linux:**
+- ANSI escape коды - управление позицией курсора и цветами
+- termios - настройка терминала для посимвольного ввода
+- Unicode Box-drawing символы - рисование рамок
+- UTF-8 - поддержка русского языка
+
+**Windows:**
 - SetConsoleCursorPosition - управление позицией курсора
 - SetConsoleTextAttribute - установка цвета текста
 - Рисование рамок из символов ASCII
@@ -74,12 +83,49 @@ class IPlayableRole {
 
 ## Сборка и запуск
 
-### Вариант 1: Visual Studio
+### 🍎 macOS
+
+**Быстрый старт:**
+```bash
+# Установите CMake (если ещё не установлен)
+brew install cmake
+
+# Сборка и запуск
+mkdir build && cd build
+cmake ..
+cmake --build .
+./TextAdventureGame
+```
+
+**Подробная инструкция:** см. `docs/ИНСТРУКЦИЯ_macOS.md`
+
+**Запуск в VS Code:**
+1. Установите расширения: C/C++, CMake Tools
+2. Откройте проект: File → Open Folder
+3. Нажмите F7 для сборки
+4. В терминале: `./build/TextAdventureGame`
+
+### 🐧 Linux
+
+```bash
+# Ubuntu/Debian
+sudo apt install cmake g++
+
+# Сборка
+mkdir build && cd build
+cmake ..
+cmake --build .
+./TextAdventureGame
+```
+
+### 🪟 Windows
+
+**Вариант 1: Visual Studio**
 1. Открыть `TextAdventureGame.sln` в Visual Studio 2022
 2. Выбрать конфигурацию (Debug/Release, x64)
 3. Нажать F5 или Ctrl+F5 для запуска
 
-### Вариант 2: CMake
+**Вариант 2: CMake**
 ```bash
 mkdir build
 cd build
@@ -87,9 +133,9 @@ cmake ..
 cmake --build .
 ```
 
-### Вариант 3: Командная строка (MSVC)
+**Вариант 3: Командная строка (MSVC)**
 ```bash
-cl /std:c++17 /EHsc /I src src/*.cpp /Fe:TextAdventureGame.exe
+cl /std:c++17 /EHsc /utf-8 /I src src/*.cpp /Fe:TextAdventureGame.exe
 ```
 
 ---

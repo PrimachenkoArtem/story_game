@@ -10,8 +10,17 @@
 #include <locale>
 
 int main() {
-    // Установка русской локали для корректного вывода
-    setlocale(LC_ALL, "Russian");
+    // Установка локали для корректного вывода UTF-8 (русский язык)
+    // На macOS/Linux используем UTF-8, на Windows - CP1251
+    #ifdef _WIN32
+        setlocale(LC_ALL, "Russian");
+    #else
+        std::setlocale(LC_ALL, "en_US.UTF-8");
+        // Также пробуем русскую UTF-8 локаль
+        if (!std::setlocale(LC_ALL, "ru_RU.UTF-8")) {
+            std::setlocale(LC_ALL, "");  // Системная локаль
+        }
+    #endif
     
     // Создание объекта игры (автоматически создаёт Window, World, роли)
     Game game;
