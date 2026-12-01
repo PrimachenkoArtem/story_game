@@ -2,16 +2,17 @@
 // World.cpp - Реализация класса состояния мира
 // Загрузка сцен, концовок и артов из файлов.
 // Сохранение/загрузка прогресса в формате JSON.
+// Использует POSIX API (dirent.h) для работы с директориями.
 // ============================================================
 
 #include "World.h"
 #include <iostream>
 #include <sstream>
 #include <algorithm>
-#include <filesystem>
-
-// Используем namespace filesystem для работы с путями
-namespace fs = std::filesystem;
+#include <fstream>
+#include <dirent.h>      // POSIX: opendir, readdir
+#include <sys/stat.h>    // POSIX: mkdir, stat
+#include <cstring>
 
 // Конструктор: инициализация путей и загрузка данных
 World::World()
@@ -25,10 +26,11 @@ World::World()
     savesPath = "game_data/saves/";
     
     // Создание директорий если их нет
-    fs::create_directories(scenesPath);
-    fs::create_directories(endingsPath);
-    fs::create_directories(artsPath);
-    fs::create_directories(savesPath);
+    createDirectory("game_data");
+    createDirectory(scenesPath);
+    createDirectory(endingsPath);
+    createDirectory(artsPath);
+    createDirectory(savesPath);
     
     // Загрузка данных из файлов
     loadScenes();
@@ -42,52 +44,64 @@ World::~World() {
     save(); // Сохраняем прогресс при завершении
 }
 
+// === Создание директории (POSIX) ===
+void World::createDirectory(const std::string& path) {
+    mkdir(path.c_str(), 0755);
+}
+
+// === Получение списка .txt файлов в директории ===
+std::vector<std::string> World::getTxtFiles(const std::string& dirPath) {
+    std::vector<std::string> files;
+    DIR* dir = opendir(dirPath.c_str());
+    if (dir == nullptr) return files;
+    
+    struct dirent* entry;
+    while ((entry = readdir(dir)) != nullptr) {
+        std::string name = entry->d_name;
+        // Пропускаем . и ..
+        if (name == "." || name == "..") continue;
+        // Берём только .txt файлы
+        if (name.length() > 4 && name.substr(name.length() - 4) == ".txt") {
+            files.push_back(dirPath + name);
+        }
+    }
+    closedir(dir);
+    
+    // Сортируем для стабильного порядка
+    std::sort(files.begin(), files.end());
+    return files;
+}
+
 // === Загрузка сцен из текстовых файлов ===
 void World::loadScenes() {
-    // Загрузка сцен из файлов в директории scenes
-    try {
-        for (const auto& entry : fs::directory_iterator(scenesPath)) {
-            if (entry.path().extension() == ".txt") {
-                Scene scene = parseSceneFile(entry.path().string());
-                if (!scene.id.empty()) {
-                    scenes[scene.id] = scene;
-                }
-            }
+    std::vector<std::string> files = getTxtFiles(scenesPath);
+    for (const auto& filepath : files) {
+        Scene scene = parseSceneFile(filepath);
+        if (!scene.id.empty()) {
+            scenes[scene.id] = scene;
         }
-    } catch (const std::exception& e) {
-        std::cerr << "Error loading scenes: " << e.what() << std::endl;
     }
 }
 
 // === Загрузка концовок из текстовых файлов ===
 void World::loadEndings() {
-    try {
-        for (const auto& entry : fs::directory_iterator(endingsPath)) {
-            if (entry.path().extension() == ".txt") {
-                Ending ending = parseEndingFile(entry.path().string());
-                if (!ending.id.empty()) {
-                    endings[ending.id] = ending;
-                }
-            }
+    std::vector<std::string> files = getTxtFiles(endingsPath);
+    for (const auto& filepath : files) {
+        Ending ending = parseEndingFile(filepath);
+        if (!ending.id.empty()) {
+            endings[ending.id] = ending;
         }
-    } catch (const std::exception& e) {
-        std::cerr << "Error loading endings: " << e.what() << std::endl;
     }
 }
 
 // === Загрузка ASCII-артов ===
 void World::loadArts() {
-    try {
-        for (const auto& entry : fs::directory_iterator(artsPath)) {
-            if (entry.path().extension() == ".txt") {
-                LocationArt art = parseArtFile(entry.path().string());
-                if (!art.id.empty()) {
-                    arts[art.id] = art;
-                }
-            }
+    std::vector<std::string> files = getTxtFiles(artsPath);
+    for (const auto& filepath : files) {
+        LocationArt art = parseArtFile(filepath);
+        if (!art.id.empty()) {
+            arts[art.id] = art;
         }
-    } catch (const std::exception& e) {
-        std::cerr << "Error loading arts: " << e.what() << std::endl;
     }
 }
 
@@ -99,11 +113,9 @@ Scene World::parseSceneFile(const std::string& filepath) {
     if (!file.is_open()) return scene;
     
     std::string line;
-    std::string currentSection;
-    std::string multilineText;
     
     while (std::getline(file, line)) {
-        // Убираем перенос строки
+        // Убираем перенос строки (\r если есть)
         if (!line.empty() && line.back() == '\r') {
             line.pop_back();
         }
@@ -227,7 +239,6 @@ void World::loadProgress() {
     file.close();
     
     // Парсим разблокированные концовки
-    // Формат: "unlocked_endings": {"ending1": true, "ending2": false}
     size_t pos = content.find("\"unlocked_endings\"");
     if (pos != std::string::npos) {
         size_t braceStart = content.find('{', pos);

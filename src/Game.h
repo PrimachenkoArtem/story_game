@@ -49,7 +49,6 @@ private:
     // Методы игрового процесса
     void startIteration(const std::string& iteration);
     void playScene(const std::string& sceneId);
-    void handleSceneInput(const Scene& scene);
     void processAction(const std::string& action, const Scene& scene);
     
     // Методы отображения

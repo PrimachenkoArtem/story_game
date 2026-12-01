@@ -3,6 +3,7 @@
 // World.h - Класс состояния мира
 // Управляет флагами событий, загрузкой сцен из файлов,
 // сохранением и загрузкой прогресса.
+// Использует POSIX API (dirent.h) для работы с директориями.
 // ============================================================
 
 #include <string>
@@ -62,6 +63,10 @@ private:
     void loadArts();              // Загрузка ASCII-артов
     void loadProgress();          // Загрузка прогресса из JSON
     void saveProgress();          // Сохранение прогресса в JSON
+    
+    // POSIX-утилиты для работы с файловой системой
+    void createDirectory(const std::string& path);           // Создание директории
+    std::vector<std::string> getTxtFiles(const std::string& dirPath); // Список .txt файлов
     
     // Парсинг файлов сцен
     Scene parseSceneFile(const std::string& filepath);
