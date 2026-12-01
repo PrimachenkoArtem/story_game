@@ -9,7 +9,7 @@ function App() {
       <header className="header">
         <div className="header-content">
           <h1>🎮 Текстовая приключенческая игра</h1>
-          <p className="subtitle">Курсовая работа — C++ / ООП / Console Application</p>
+          <p className="subtitle">Курсовая работа — C++ / ООП / Кроссплатформенная (macOS, Linux, Windows)</p>
         </div>
       </header>
 
@@ -393,7 +393,44 @@ function BuildTab() {
   return (
     <div className="tab-content">
       <section className="card">
-        <h2>🔨 Сборка в Visual Studio 2022</h2>
+        <h2>🍎 Сборка на macOS</h2>
+        <h3>Быстрый старт:</h3>
+        <pre className="code-block">{`# Установите CMake (если ещё не установлен)
+brew install cmake
+
+# Сборка и запуск
+mkdir build && cd build
+cmake ..
+cmake --build .
+./TextAdventureGame`}</pre>
+
+        <h3>В VS Code:</h3>
+        <ol className="steps">
+          <li>
+            <strong>Установите расширения</strong>
+            <p>C/C++ и CMake Tools из marketplace</p>
+          </li>
+          <li>
+            <strong>Откройте проект</strong>
+            <p>File → Open Folder → выберите папку проекта</p>
+          </li>
+          <li>
+            <strong>Настройте CMake</strong>
+            <p><kbd>Cmd+Shift+P</kbd> → "CMake: Configure"</p>
+          </li>
+          <li>
+            <strong>Соберите проект</strong>
+            <p>Нажмите <kbd>F7</kbd> или <kbd>Cmd+Shift+P</kbd> → "CMake: Build"</p>
+          </li>
+          <li>
+            <strong>Запустите игру</strong>
+            <p>В терминале: <code>./build/TextAdventureGame</code></p>
+          </li>
+        </ol>
+      </section>
+
+      <section className="card">
+        <h2>🪟 Сборка на Windows (Visual Studio)</h2>
         <ol className="steps">
           <li>
             <strong>Открыть решение</strong>
@@ -405,7 +442,7 @@ function BuildTab() {
           </li>
           <li>
             <strong>Собрать проект</strong>
-            <p>Нажать <kbd>Ctrl+Shift+B</kbd> или меню Build → Build Solution</p>
+            <p>Нажать <kbd>Ctrl+Shift+B</kbd> или Build → Build Solution</p>
           </li>
           <li>
             <strong>Запустить</strong>
@@ -415,7 +452,7 @@ function BuildTab() {
       </section>
 
       <section className="card">
-        <h2>📋 Сборка через CMake</h2>
+        <h2>📋 Сборка через CMake (кроссплатформенно)</h2>
         <pre className="code-block">{`# Создание директории сборки
 mkdir build
 cd build
@@ -424,47 +461,43 @@ cd build
 cmake ..
 
 # Компиляция
-cmake --build . --config Release
+cmake --build .
 
-# Запуск
+# Запуск (macOS/Linux)
+./TextAdventureGame
+
+# Запуск (Windows)
 .\\Release\\TextAdventureGame.exe`}</pre>
       </section>
 
       <section className="card">
-        <h2>⚡ Сборка через командную строку (MSVC)</h2>
-        <pre className="code-block">{`# Компиляция всех файлов
-cl /std:c++17 /EHsc /utf-8 /I src \\
-   src\\main.cpp \\
-   src\\Window.cpp \\
-   src\\IPlayableRole.cpp \\
-   src\\Hero.cpp \\
-   src\\Villain.cpp \\
-   src\\World.cpp \\
-   src\\MenuTree.cpp \\
-   src\\Game.cpp \\
-   /Fe:TextAdventureGame.exe
+        <h2>🐧 Сборка на Linux</h2>
+        <pre className="code-block">{`# Ubuntu/Debian
+sudo apt install cmake g++
 
-# Копирование данных
-xcopy game_data game_data /E /I /Y
-
-# Запуск
-TextAdventureGame.exe`}</pre>
+# Сборка
+mkdir build && cd build
+cmake ..
+cmake --build .
+./TextAdventureGame`}</pre>
       </section>
 
       <section className="card">
         <h2>⚙️ Требования</h2>
         <ul className="requirements-list">
-          <li><strong>Компилятор:</strong> MSVC (Visual Studio 2019+), GCC 9+, или Clang 10+</li>
+          <li><strong>Компилятор:</strong> Apple Clang (macOS), GCC 9+ (Linux), MSVC (Windows)</li>
           <li><strong>Стандарт C++:</strong> C++17 (для std::filesystem)</li>
-          <li><strong>ОС:</strong> Windows 10/11 (требуется Windows API)</li>
-          <li><strong>Кодировка консоли:</strong> CP1251 (Windows Cyrillic)</li>
+          <li><strong>CMake:</strong> версия 3.14+</li>
+          <li><strong>ОС:</strong> macOS 10.15+, Ubuntu 20.04+, Windows 10+</li>
+          <li><strong>Кодировка:</strong> UTF-8 (macOS/Linux), CP1251 (Windows)</li>
         </ul>
       </section>
 
       <section className="card">
         <h2>📂 Структура после сборки</h2>
-        <pre className="code-block">{`bin/Release/
-├── TextAdventureGame.exe    ← Исполняемый файл
+        <pre className="code-block">{`build/
+├── TextAdventureGame        ← Исполняемый файл (macOS/Linux)
+│   или TextAdventureGame.exe (Windows)
 └── game_data/
     ├── scenes/              ← 15 файлов сцен
     ├── endings/             ← 7 файлов концовок

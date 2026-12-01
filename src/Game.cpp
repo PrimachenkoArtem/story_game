@@ -6,10 +6,10 @@
 #include "Game.h"
 #include <iostream>
 #include <sstream>
-#include <conio.h>
 #include <thread>
 #include <chrono>
 #include <algorithm>
+#include <unistd.h>  // для usleep() на macOS/Linux
 
 // Конструктор: инициализация всех компонентов
 Game::Game()
@@ -123,26 +123,70 @@ void Game::drawMainMenu() {
     window.printAtColored(30, 33, "Стрелки - выбор | Enter - подтвердить", Window::COLOR_GRAY);
 }
 
+// === Вспомогательный метод: обработка клавиши-стрелки ===
+// Возвращает: 0 - не стрелка, 1-вверх, 2-вниз, 3-влево, 4-вправо, -1 - Esc
+int Game::readArrowKey(char firstKey) {
+    // macOS/Linux: ESC (27) + '[' + буква
+    if (firstKey == 27) {
+        // Проверяем, есть ли следующие символы (стрелка или просто ESC)
+        // Даём небольшое время для поступления следующих символов
+        usleep(50000); // 50мс
+        
+        if (window.isKeyPressed()) {
+            char bracket = window.getKey();
+            if (bracket == '[') {
+                if (window.isKeyPressed()) {
+                    char dir = window.getKey();
+                    switch (dir) {
+                        case 'A': return 1; // Вверх
+                        case 'B': return 2; // Вниз
+                        case 'C': return 4; // Вправо
+                        case 'D': return 3; // Влево
+                    }
+                }
+            }
+        }
+        return -1; // Просто Esc
+    }
+    // Windows: 0 или 224 + код (для совместимости через MinGW/WSL)
+    if (firstKey == 0 || (unsigned char)firstKey == 224) {
+        char code = window.getKey();
+        switch (code) {
+            case 72: return 1; // Вверх
+            case 80: return 2; // Вниз
+            case 75: return 3; // Влево
+            case 77: return 4; // Вправо
+        }
+    }
+    return 0;
+}
+
 // === Обработка ввода в главном меню ===
 void Game::handleMainMenuInput() {
     char key = window.getKey();
     
-    // Стрелки возвращают 2 символа
-    if (key == -32 || key == 0) {
-        key = window.getKey();
-        switch (key) {
-            case 72: // Вверх
+    // Проверка на стрелки
+    int arrow = readArrowKey(key);
+    if (arrow > 0) {
+        switch (arrow) {
+            case 1: // Вверх
                 if (menuSelection > 0) menuSelection--;
                 break;
-            case 80: // Вниз
+            case 2: // Вниз
                 if (menuSelection < 4) menuSelection++;
                 break;
         }
         return;
     }
+    if (arrow == -1) {
+        // Esc - выход
+        currentState = GameState::QUIT;
+        return;
+    }
     
     switch (key) {
         case 13: // Enter
+        case 10: // Enter на macOS (LF)
             switch (menuSelection) {
                 case 0: // Начать игру
                     currentState = GameState::ITERATION_SELECT;
@@ -162,10 +206,6 @@ void Game::handleMainMenuInput() {
                     currentState = GameState::QUIT;
                     break;
             }
-            break;
-            
-        case 27: // Esc - выход
-            currentState = GameState::QUIT;
             break;
     }
 }
@@ -215,30 +255,34 @@ void Game::drawIterationSelect() {
 void Game::handleIterationSelectInput() {
     char key = window.getKey();
     
-    if (key == -32 || key == 0) {
-        key = window.getKey();
-        switch (key) {
-            case 72: // Вверх
+    // Проверка на стрелки
+    int arrow = readArrowKey(key);
+    if (arrow > 0) {
+        switch (arrow) {
+            case 1: // Вверх
                 if (menuSelection > 0) menuSelection--;
                 break;
-            case 80: // Вниз
+            case 2: // Вниз
                 if (menuSelection < 1) menuSelection++;
                 break;
         }
         return;
     }
+    if (arrow == -1) {
+        // Esc
+        currentState = GameState::MAIN_MENU;
+        menuSelection = 0;
+        return;
+    }
     
     switch (key) {
         case 13: // Enter
+        case 10: // Enter на macOS (LF)
             if (menuSelection == 0) {
                 startIteration("hero");
             } else {
                 startIteration("villain");
             }
-            break;
-        case 27: // Esc
-            currentState = GameState::MAIN_MENU;
-            menuSelection = 0;
             break;
     }
 }
@@ -441,28 +485,32 @@ void Game::playScene(const std::string& sceneId) {
         
         char key = window.getKey();
         
-        if (key == -32 || key == 0) {
-            key = window.getKey();
-            switch (key) {
-                case 72: // Вверх
+        // Проверка на стрелки
+        int arrow = readArrowKey(key);
+        if (arrow > 0) {
+            switch (arrow) {
+                case 1: // Вверх
                     if (actionSelected > 0) actionSelected--;
                     break;
-                case 80: // Вниз
+                case 2: // Вниз
                     if (actionSelected < (int)scene.actions.size() - 1) actionSelected++;
                     break;
             }
             continue;
         }
+        if (arrow == -1) {
+            // Esc - выход в меню
+            currentRole->setActive(false);
+            currentRole = nullptr;
+            currentState = GameState::MAIN_MENU;
+            sceneDone = true;
+            continue;
+        }
         
         switch (key) {
-            case 13: // Enter - выполнить действие
+            case 13: // Enter
+            case 10: // Enter на macOS (LF)
                 processAction(scene.actions[actionSelected], scene);
-                sceneDone = true;
-                break;
-            case 27: // Esc - выход в меню
-                currentRole->setActive(false);
-                currentRole = nullptr;
-                currentState = GameState::MAIN_MENU;
                 sceneDone = true;
                 break;
         }

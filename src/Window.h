@@ -1,25 +1,23 @@
 #pragma once
 // ============================================================
-// Window.h - Класс управления консолью (оконный класс)
-// Отвечает за: очистку экрана, установку цвета, позиции курсора,
-// рисование рамок и вывод текста по координатам.
-// Использует Windows API (windows.h) для работы с консолью.
+// Window.h - Класс управления консолью (кроссплатформенный)
+// Для macOS/Linux: ANSI escape коды + termios
+// Адаптировано для Qt
 // ============================================================
 
-#include <windows.h>
 #include <string>
 #include <vector>
+#include <iostream>
 
 class Window {
 private:
-    HANDLE hConsole;              // Дескриптор консоли
-    HANDLE hConsoleInput;         // Дескриптор ввода консоли
     int width;                    // Ширина окна консоли
     int height;                   // Высота окна консоли
-    WORD currentColor;            // Текущий цвет текста
+    int currentColor;             // Текущий цвет текста (ANSI код)
 
-    // Вспомогательные методы для работы с кодировкой
-    void setupEncoding();         // Настройка русской кодировки (CP1251)
+    // Вспомогательные методы
+    void setupTerminal();         // Настройка терминала
+    void restoreTerminal();       // Восстановление настроек терминала
     
 public:
     // Конструктор и деструктор
@@ -29,20 +27,20 @@ public:
     // Основные методы управления консолью
     void clear();                                    // Очистка экрана
     void setCursorPos(int x, int y);                // Установка позиции курсора
-    void setColor(WORD color);                       // Установка цвета текста
+    void setColor(int color);                        // Установка цвета текста
     void resetColor();                               // Сброс цвета по умолчанию
     void setTitle(const std::string& title);        // Установка заголовка окна
     
     // Методы вывода текста
     void printAt(int x, int y, const std::string& text);           // Вывод текста по координатам
-    void printAtColored(int x, int y, const std::string& text, WORD color); // Цветной вывод
+    void printAtColored(int x, int y, const std::string& text, int color); // Цветной вывод
     void printCentered(int y, const std::string& text);            // Центрированный вывод
     
     // Методы рисования рамок и UI-элементов
-    void drawBox(int x, int y, int w, int h, WORD color = 7);     // Рамка из символов
-    void drawHorizontalLine(int x, int y, int length, WORD color = 7);
-    void drawVerticalLine(int x, int y, int length, WORD color = 7);
-    void fillRect(int x, int y, int w, int h, char ch, WORD color = 7); // Заполнение прямоугольника
+    void drawBox(int x, int y, int w, int h, int color = 7);      // Рамка из символов
+    void drawHorizontalLine(int x, int y, int length, int color = 7);
+    void drawVerticalLine(int x, int y, int length, int color = 7);
+    void fillRect(int x, int y, int w, int h, char ch, int color = 7);
     
     // Методы ввода
     char getKey();                                  // Получение нажатой клавиши
@@ -53,17 +51,17 @@ public:
     int getWidth() const { return width; }
     int getHeight() const { return height; }
     
-    // Предопределённые цвета (константы для удобства)
-    static const WORD COLOR_WHITE = 7;
-    static const WORD COLOR_YELLOW = 14;
-    static const WORD COLOR_GREEN = 10;
-    static const WORD COLOR_RED = 12;
-    static const WORD COLOR_BLUE = 11;
-    static const WORD COLOR_PURPLE = 13;
-    static const WORD COLOR_ORANGE = 6;    // Тёмно-жёлтый (имитация оранжевого)
-    static const WORD COLOR_GRAY = 8;
-    static const WORD COLOR_CYAN = 3;
-    static const WORD COLOR_DARK_RED = 4;
-    static const WORD COLOR_BG_BLACK = 0;
-    static const WORD COLOR_BG_DARK = 8;   // Тёмно-серый фон
+    // Предопределённые цвета (ANSI коды)
+    static const int COLOR_WHITE = 37;
+    static const int COLOR_YELLOW = 33;
+    static const int COLOR_GREEN = 32;
+    static const int COLOR_RED = 31;
+    static const int COLOR_BLUE = 34;
+    static const int COLOR_PURPLE = 35;
+    static const int COLOR_ORANGE = 33;    // Жёлтый (имитация оранжевого)
+    static const int COLOR_GRAY = 90;
+    static const int COLOR_CYAN = 36;
+    static const int COLOR_DARK_RED = 31;
+    static const int COLOR_BG_BLACK = 40;
+    static const int COLOR_BG_DARK = 100;
 };

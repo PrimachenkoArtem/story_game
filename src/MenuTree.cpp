@@ -7,7 +7,7 @@
 #include "MenuTree.h"
 #include <iostream>
 #include <algorithm>
-#include <conio.h>
+#include <unistd.h>  // для usleep() на macOS/Linux
 
 // Конструктор: инициализация дерева
 MenuTree::MenuTree(Window* win, World* w)
@@ -264,23 +264,44 @@ void MenuTree::navigateRight() {
 std::string MenuTree::handleInput() {
     char key = window->getKey();
     
-    // Специальные клавиши (стрелки возвращают 2 символа: 224 + код)
-    if (key == -32 || key == 0) {
-        key = window->getKey(); // Читаем второй символ
-        switch (key) {
-            case 72: navigateUp(); break;    // Стрелка вверх
-            case 80: navigateDown(); break;  // Стрелка вниз
-            case 75: navigateLeft(); break;  // Стрелка влево
-            case 77: navigateRight(); break; // Стрелка вправо
+    // macOS/Linux: ESC (27) + '[' + буква
+    if (key == 27) {
+        // Проверяем, есть ли следующие символы (стрелка или просто ESC)
+        usleep(50000); // 50мс
+        
+        if (window->isKeyPressed()) {
+            char bracket = window->getKey();
+            if (bracket == '[' && window->isKeyPressed()) {
+                char dir = window->getKey();
+                switch (dir) {
+                    case 'A': navigateUp(); break;    // Стрелка вверх
+                    case 'B': navigateDown(); break;  // Стрелка вниз
+                    case 'D': navigateLeft(); break;  // Стрелка влево
+                    case 'C': navigateRight(); break; // Стрелка вправо
+                }
+            }
+        } else {
+            return "back"; // Просто Esc - назад
         }
         return ""; // Продолжаем цикл
     }
     
+    // Windows: 0 или 224 + код (для совместимости)
+    if (key == 0 || (unsigned char)key == 224) {
+        key = window->getKey();
+        switch (key) {
+            case 72: navigateUp(); break;
+            case 80: navigateDown(); break;
+            case 75: navigateLeft(); break;
+            case 77: navigateRight(); break;
+        }
+        return "";
+    }
+    
     switch (key) {
-        case 13: // Enter - выбор
+        case 13: // Enter
+        case 10: // Enter на macOS (LF)
             return nodes[selectedNode].endingId;
-        case 27: // Esc - назад
-            return "back";
     }
     
     return "";
